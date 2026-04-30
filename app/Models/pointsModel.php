@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
-class PointsModel extends Model
+class pointsModel extends Model
 {
     protected $table ='points';
     protected $guarded =['id'];
