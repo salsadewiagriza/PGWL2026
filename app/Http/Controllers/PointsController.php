@@ -39,7 +39,7 @@ class PointsController extends Controller
                 'geometry_point' => 'required',
                 'name' => 'required|string|max:255',
                 'description' => 'required|string',
-                'image' => 'nullable|image|mimes:jpeg,png,jng|max:2028',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2028',
             ],
             [
                 'geometry_point.required' => 'Field geometry point harus diisi.',
@@ -114,6 +114,27 @@ class PointsController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        //Mencari nama file gambar berdasarkan ID point
+        $image = $this->points->find($id)->image;
+
+        //Menghapus data ke database
+        if (!$this->points->destroy($id)) {
+            return redirect()->route('peta')->with
+            ('error', 'Gagal menghapus data point.');
+        }
+
+        //Hapus file gambar jika ada
+        if ($image != null) {
+            //Cek apakah file gambar ada sebelum menghapus
+            if (file_exists('storage/images/' . $image)) {
+                //Hapus file gambar
+                unlink('./storage/images/' . $image);
+            }
+        }
+
+
+        //Kembali ke halaman peta
+        return redirect()->route('peta')->with
+        ('success', 'Data input berhasil dihapus.');
     }
 }
