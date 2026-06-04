@@ -3,8 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\pointsModel;
-use App\Models\polygoneModel;
-use App\Models\PolygonsModel;
+use App\Models\polygonsModel;
 use App\Models\polylinesModel;
 use Illuminate\Http\Request;
 
@@ -12,14 +11,20 @@ class ApiController extends Controller
 {
     public function __construct()
     {
-        $this->points = new PointsModel();
-        $this->polylines = new PolylinesModel();
-        $this->polygons = new PolygonsModel();
+        $this->points = new pointsModel();
+        $this->polylines = new polylinesModel();
+         $this->polygons = new polygonsModel();
     }
 
     public function geojson_points()
     {
         $points = $this->points->geojson_points();
+        return response()->json($points, 200, [], JSON_NUMERIC_CHECK);
+    }
+
+    public function geojson_point($id)
+    {
+        $points = $this->points->geojson_point($id);
         return response()->json($points, 200, [], JSON_NUMERIC_CHECK);
     }
 
@@ -29,9 +34,21 @@ class ApiController extends Controller
         return response()->json($polylines, 200, [], JSON_NUMERIC_CHECK);
     }
 
+    public function geojson_polyline($id)
+    {
+        $polylines = $this->polylines->geojson_polyline($id);
+        return response()->json($polylines, 200, [], JSON_NUMERIC_CHECK);
+    }
+
     public function geojson_polygons()
     {
         $polygons = $this->polygons->geojson_polygons();
+        return response()->json($polygons, 200, [], JSON_NUMERIC_CHECK);
+    }
+
+    public function geojson_polygon($id)
+    {
+        $polygons = $this->polygons->geojson_polygon($id);
         return response()->json($polygons, 200, [], JSON_NUMERIC_CHECK);
     }
 }

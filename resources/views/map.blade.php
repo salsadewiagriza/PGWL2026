@@ -3,7 +3,6 @@
 @section('styles')
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <style>
         body,
@@ -56,7 +55,8 @@
                         <div class="mb-3">
                             <label>image</label>
                             <input type="file" class="form-control" name="image"
-                                onchange="document.getElementById('preview-image-point').src = window.URL.createObjectURL(this.files[0])">
+                                onchange="document.getElementById('preview-image-point').src =
+                                window.URL.createObjectURL(this.files[0])">
                             <img src="" alt="" id="preview-image-point" class="img-thumbnail"
                                 width="400">
                         </div>
@@ -209,22 +209,28 @@
 
         // EVENT DRAW
         map.on('draw:created', function(e) {
+
             var layer = e.layer;
             var type = e.layerType;
 
             var geojson = layer.toGeoJSON();
             var wkt = Terraformer.geojsonToWKT(geojson.geometry);
 
+            console.log("Type:", type);
+            console.log("WKT:", wkt);
+
             // POINT
             if (type === 'marker') {
                 $('#geometry_point').val(wkt);
                 new bootstrap.Modal(document.getElementById('modalInputPoint')).show();
             }
+
             // POLYLINE
             else if (type === 'polyline') {
                 $('#geometry_polyline').val(wkt);
                 new bootstrap.Modal(document.getElementById('modalInputPolyline')).show();
             }
+
             // POLYGON & RECTANGLE
             else if (type === 'polygon' || type === 'rectangle') {
                 $('#geometry_polygon').val(wkt);
@@ -241,22 +247,39 @@
 
         // GeoJSON Point
         var points = L.geoJSON(null, {
+            //style
+
+            // onEachFeature
             onEachFeature: function(feature, layer) {
+                //Route delete point
                 var routedelete = "{{ route('points.delete', ':id') }}";
                 routedelete = routedelete.replace(':id', feature.properties.id);
 
+                //Route edit point
+                var routeedit = "{{ route('point.edit', ':id') }}";
+                routeedit = routeedit.replace(':id', feature.properties.id);
+
+
+                // variable popup content
                 var popup_content = "Nama: " + feature.properties.name + "<br>" +
                     "Deskripsi: " + feature.properties.description + "<br>" +
                     "Dibuat: " + feature.properties.created_at + "<br>" +
-                    "<img src='{{ asset('storage/images') }}/" + feature.properties.image + "' alt='Image Point' class='img-thumbnail' width='600'>" +
-                    "<br><br>" +
-                    "<form action='" + routedelete + "' method='POST'>" +
-                    "<input type='hidden' name='_token' value='{{ csrf_token() }}'>" +
-                    "<input type='hidden' name='_method' value='DELETE'>" +
-                    "<button type='submit' class='btn btn-sm btn-danger' title='Delete feature' onclick='return confirm(\"Are you sure you want to delete this feature?\")'>" +
-                    "<i class='fa-solid fa-trash'></i>" +
-                    "</button>" +
-                    "</form>";
+                    "<img src='{{ asset('storage/images') }}/" + feature.
+                properties.image + "' alt='Image Point' class='img-thumbnail' width='600'>" +
+                "<br><br>" +
+                "<div class='row'>" + "<div class='col-2'>" +
+
+                "<form action='" + routedelete + "' method='post'>" +
+                    '@csrf' +
+                    '@method("delete")' +
+                    "<button type='submit'class='btn btn-sm btn-danger' title='Delete feature' onclick='return confirm(`Are you sure you want to delete this feature?`)'><i class='fa-solid fa-trash-can'></i></button>" +
+                    "</form>" +
+                    "</div>" +
+                    "<div class='col-2'>" +
+                    "<a href='" + routeedit + "' class='btn btn-warning btn-sm' title='Edit point'><i class='fa-solid fa-pen-to-square'></i></i></a>" +
+                    "</div>" +
+                "</div>"
+                ;
 
                 layer.on({
                     click: function(e) {
@@ -264,6 +287,7 @@
                     },
                 });
             },
+
         });
 
         $.getJSON("{{ route('geojson.points') }}", function(data) {
@@ -271,24 +295,41 @@
             map.addLayer(points);
         });
 
+
         // GeoJSON Polylines
         var polylines = L.geoJSON(null, {
+            //Style
+
+            // onEachFeature
             onEachFeature: function(feature, layer) {
+
+                //Route delete polyline
                 var routedelete = "{{ route('polylines.delete', ':id') }}";
                 routedelete = routedelete.replace(':id', feature.properties.id);
 
+                //Route edit polyline
+                var routeedit = "{{ route('polyline.edit', ':id') }}";
+                routeedit = routeedit.replace(':id', feature.properties.id);
+
+                // variable popup content
                 var popup_content = "Nama: " + feature.properties.name + "<br>" +
                     "Deskripsi: " + feature.properties.description + "<br>" +
                     "Dibuat: " + feature.properties.created_at + "<br>" +
-                    "<img src='{{ asset('storage/images') }}/" + feature.properties.image + "' alt='Image Polyline' class='img-thumbnail' width='600'>" +
-                    "<br><br>" +
-                    "<form action='" + routedelete + "' method='POST'>" +
-                    "<input type='hidden' name='_token' value='{{ csrf_token() }}'>" +
-                    "<input type='hidden' name='_method' value='DELETE'>" +
-                    "<button type='submit' class='btn btn-sm btn-danger' title='Delete feature' onclick='return confirm(\"Are you sure you want to delete this feature?\")'>" +
-                    "<i class='fa-solid fa-trash'></i>" +
-                    "</button>" +
-                    "</form>";
+                    "<img src='{{ asset('storage/images') }}/" + feature.
+                properties.image + "' alt='Image Polyline' class='img-thumbnail' width='600'>" +
+                "<br><br>" +
+                "<div class='row'>" + "<div class='col-2'>" +
+
+                "<form action='" + routedelete + "' method='post'>" +
+                    '@csrf' +
+                    '@method("delete")' +
+                    "<button type='submit'class='btn btn-sm btn-danger' title='Delete feature' onclick='return confirm(`Are you sure you want to delete this feature?`)'><i class='fa-solid fa-trash-can'></i></button>" +
+                    "</form>" +
+                    "</div>" +
+                    "<div class='col-2'>" +
+                    "<a href='" + routeedit + "' class='btn btn-warning btn-sm' title='Edit polyline'><i class='fa-solid fa-pen-to-square'></i></i></a>" +
+                    "</div>" +
+                "</div>";
 
                 layer.on({
                     click: function(e) {
@@ -296,6 +337,7 @@
                     },
                 });
             },
+
         });
 
         $.getJSON("{{ route('geojson.polylines') }}", function(data) {
@@ -303,24 +345,41 @@
             map.addLayer(polylines);
         });
 
+
         // GeoJSON Polygons
         var polygons = L.geoJSON(null, {
+            //style
+
+            // onEachFeature
             onEachFeature: function(feature, layer) {
+
+                //Route delete polygon
                 var routedelete = "{{ route('polygons.delete', ':id') }}";
                 routedelete = routedelete.replace(':id', feature.properties.id);
 
+                //Route edit polygon
+                var routeedit = "{{ route('polygon.edit', ':id') }}";
+                routeedit = routeedit.replace(':id', feature.properties.id);
+
+                // variable popup content
                 var popup_content = "Nama: " + feature.properties.name + "<br>" +
                     "Deskripsi: " + feature.properties.description + "<br>" +
                     "Dibuat: " + feature.properties.created_at + "<br>" +
-                    "<img src='{{ asset('storage/images') }}/" + feature.properties.image + "' alt='Image Polygon' class='img-thumbnail' width='600'>" +
-                    "<br><br>" +
-                    "<form action='" + routedelete + "' method='POST'>" +
-                    "<input type='hidden' name='_token' value='{{ csrf_token() }}'>" +
-                    "<input type='hidden' name='_method' value='DELETE'>" +
-                    "<button type='submit' class='btn btn-sm btn-danger' title='Delete feature' onclick='return confirm(\"Are you sure you want to delete this feature?\")'>" +
-                    "<i class='fa-solid fa-trash'></i>" +
-                    "</button>" +
-                    "</form>";
+                    "<img src='{{ asset('storage/images') }}/" + feature.
+                properties.image + "' alt='Image Polyline' class='img-thumbnail' width='600'>" +
+                "<br><br>" +
+                "<div class='row'>" + "<div class='col-2'>" +
+
+                "<form action='" + routedelete + "' method='post'>" +
+                    '@csrf' +
+                    '@method("delete")' +
+                    "<button type='submit'class='btn btn-sm btn-danger' title='Delete feature' onclick='return confirm(`Are you sure you want to delete this feature?`)'><i class='fa-solid fa-trash-can'></i></button>" +
+                    "</form>" +
+                    "</div>" +
+                    "<div class='col-2'>" +
+                    "<a href='" + routeedit + "' class='btn btn-warning btn-sm' title='Edit polygon'><i class='fa-solid fa-pen-to-square'></i></i></a>" +
+                    "</div>" +
+                "</div>";
 
                 layer.on({
                     click: function(e) {
@@ -328,6 +387,7 @@
                     },
                 });
             },
+
         });
 
         $.getJSON("{{ route('geojson.polygons') }}", function(data) {
@@ -335,8 +395,11 @@
             map.addLayer(polygons);
         });
 
+
         // Control Layer
-        var baseMaps = {};
+        var baseMaps = {
+
+        };
 
         var overlayMaps = {
             "Points": points,

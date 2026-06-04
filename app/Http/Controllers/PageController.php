@@ -2,28 +2,53 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\pointsModel;
+use App\Models\polygonsModel;
+use App\Models\polylinesModel;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
-class PageController extends Controller
+class pageController extends Controller
 {
+    public function __construct()
+    {
+        $this->points = new pointsModel();
+        $this->polylines = new polylinesModel();
+        $this->polygons = new polygonsModel();
+        $this->users = new User();
+    }
+
+    public function landingpage()
+    {
+        $data=[
+            'title' => 'PGWL',
+            'points_count' => $this->points->count(),
+            'polylines_count' => $this->polylines->count(),
+            'polygons_count' => $this->polygons->count(),
+            'users_count' => $this->users->count()
+
+        ];
+
+        return view('home', $data);
+    }
+
     public function peta()
     {
-        $points = DB::table('points')->get();
+        $data=[
+            'title' => 'Peta'
+        ];
 
-        return view('map', [
-            'title' => 'Peta',
-            'points' => $points
-        ]);
+        return view('map', $data);
     }
 
     public function tabel()
     {
-        $points = DB::table('points')->get();
+        $data=[
+            'title' => 'Tabel',
+            'points' => $this->points->count(),
+            'polylines' => $this->polylines->count(),
+        ];
 
-        return view('tabel', [
-            'title' => 'Tabel Data',
-            'points' => $points
-        ]);
+        return view('table', $data);
     }
 }
